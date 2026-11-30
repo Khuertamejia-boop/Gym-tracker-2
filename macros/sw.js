@@ -1,6 +1,6 @@
 /* Mis macros · funciona sin conexión.
    Sirve desde caché y actualiza en segundo plano (stale-while-revalidate). */
-const CACHE = 'mis-macros-v1';
+const CACHE = 'mis-macros-v2';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

@@ -260,6 +260,7 @@ h1 { font-size: 32px; font-weight: 700; letter-spacing: -.025em; line-height: 1.
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--card);
   background: color-mix(in srgb, var(--card) 86%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
   border-top: 1px solid var(--line);
