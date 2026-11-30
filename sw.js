@@ -3,7 +3,7 @@
 // cada versión nueva cambia CACHE y se descarga completa al instalarse.
 // Librerías del CDN: primero la copia guardada (nunca cambian de versión).
 // Las peticiones a Supabase (datos y sesión) nunca se guardan en caché.
-const CACHE = 'gymtrack-v66';
+const CACHE = 'gymtrack-v67';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png',
   'js/app.js', 'js/store.js', 'js/charts.js', 'js/cloud.js', 'js/config.js',
@@ -23,7 +23,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Solo borra versiones viejas de esta app (la web de macros en macros/ tiene su propia caché).
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gymtrack-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -38,6 +39,7 @@ self.addEventListener('fetch', (e) => {
   if (!sameOrigin && !cdn) return; // Supabase y demás: directo a la red
   if (sameOrigin && url.pathname.includes('/r/')) return; // página del enlace de rutina: siempre la versión publicada
   if (sameOrigin && url.pathname.endsWith('/moderar.html')) return; // página de moderación (solo administrador): siempre la versión publicada
+  if (sameOrigin && /\/macros(\/|$)/.test(url.pathname)) return; // web de macros: tiene su propio service worker
 
   if (cdn) {
     e.respondWith(caches.open(CACHE).then(async (cache) => {

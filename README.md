@@ -88,6 +88,10 @@ Las fotos de las historias no se guardan en Supabase sino en Cloudflare R2 (buck
 
 `supabase/limites-y-cuenta.sql` revisa cada hora el espacio usado. Si algo llega al 85 % del plan gratis, se enciende un freno: no entran cuentas ni historias nuevas hasta bajar del 75 % (también se puede encender a mano desde `moderar.html`). Incluye las dos funciones para que la app borre la cuenta de una persona con todos sus datos (`prepare_account_deletion` y `delete_my_account`).
 
+## Mis macros (plan de comidas)
+
+`macros/` es una web aparte, al estilo Fitia: calorías y macros del día, plan semanal de comidas (2,015 kcal), intercambios de alimentos, agua, lista de compras, peso y cintura, y una guía. Se abre en `…/Gym-tracker-2/macros/` y se puede añadir a la pantalla de inicio del iPhone. Tiene sus propios datos y su propio service worker; Gym Tracker no la toca. Detalles en `macros/README.md`.
+
 ## Publicar con GitHub Pages
 
 1. Sube este repositorio a GitHub.
@@ -126,6 +130,7 @@ js/body.js            guía muscular (usa js/vendor/muscle-map)
 js/vendor/muscle-map  js-rich-body-highlighter 0.1.1 (MIT): ilustraciones del cuerpo
 sw.js                 caché sin conexión
 r/                    página del enlace de rutina de entrenador (no pasa por la caché)
+macros/               web aparte de macros y plan de comidas (su propio service worker)
 ```
 
 ### Entrar con código por correo (desactivado)

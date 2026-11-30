@@ -2,6 +2,10 @@
 
 Cada actualización de la app, de la más nueva a la más antigua.
 
+## 2026-11-30
+- Nueva web aparte, **Mis macros** (carpeta `macros/`, se abre en `…/Gym-tracker-2/macros/`): calorías y macros del día con anillo, plan semanal de comidas de 2,015 kcal, intercambios de alimentos, agua, lista de compras, peso y cintura, y una guía. Tiene sus propios datos y su propia copia sin conexión; no comparte nada con Gym Tracker.
+- La app web no cambia; solo se actualizó la caché para que no guarde la web de macros y para que, al actualizarse, borre solo sus propias copias viejas (antes borraba cualquier caché del dominio).
+
 ## 2026-10-08
 - `moderar.html` tiene una pestaña nueva, **Salud**: barras de cuánto llevas usado del plan gratis (base de datos, fotos de perfil, personas activas e historias), en verde, amarillo desde el 60 % y rojo desde el 85 %. Arriba ves si el freno está puesto y un botón para encenderlo o quitarlo a mano.
 - Se guarda en el repo la parte de Supabase de **límites y borrar cuenta** (`supabase/limites-y-cuenta.sql`): una revisión cada hora del espacio usado, un freno automático (al 85 % se pausan las cuentas y las historias nuevas; se apaga al bajar del 75 %) y las funciones para que la app de iPhone borre la cuenta de una persona con todos sus datos. La web no cambia.

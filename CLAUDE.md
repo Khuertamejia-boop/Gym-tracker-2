@@ -43,6 +43,9 @@ Sin compilación: HTML + CSS + JavaScript (módulos ES) servidos tal cual.
 - `moderar.html` — página de moderación del administrador (pestañas Fotos · Historias · Otros · Salud) para usar desde el celular; llama a las funciones `admin_*` de Supabase; el service worker no la guarda en caché.
 - `worker/historias.js` + `supabase/historias-parte1.sql`/`historias-parte2.sql` — backend de las historias de 24 h de la app de iPhone (Cloudflare R2 + Worker, y Supabase). La web no las usa.
 - `sw.js` — funciona sin señal: abre desde la caché y descarga versiones nuevas en segundo plano.
+- `macros/` — web aparte **Mis macros** (macros y plan semanal de comidas, 30-11-2026): JS clásico sin módulos, datos en
+  `localStorage` (`misMacros.v1`), su propio `macros/sw.js` (caché `mis-macros-vN`: súbela si cambias sus archivos).
+  El `sw.js` de Gym Tracker no la intercepta. Prueba: `tests/macros.test.js`. Detalles en `macros/README.md`.
 
 ## Estilo y preferencias del dueño
 
@@ -132,6 +135,11 @@ Sin compilación: HTML + CSS + JavaScript (módulos ES) servidos tal cual.
 - Crews (08-10-2026, app de Xcode; SQL en `supabase/crews.sql`, sin chat): cualquiera crea uno (nombre 3–30, descripción ≤ 140, **sin foto**: iniciales en círculo carmesí, así no hay nada que moderar); se entra con **código de 8** (sin 0/O/1/I; se comparte por mensaje y la app lo detecta al pegar; enlace cuando haya dominio). Límites: 50 por crew, 5 crews por usuario, 3 creados. El creador edita, cambia el código, saca gente (`crew_kicked`: no puede volver) y borra; si se va, pasa al miembro más antiguo; vacío se borra. Dentro: ranking semanal lunes–domingo en la zona horaria del teléfono (entrenos y series; sin privados; no cuentan entrenos de > 80 series o > 6 h; tope 60 series por entreno) y entrenos no privados de los miembros **desde que entraron** (mismo formato que `get_feed`). Bloqueos en cualquier sentido ocultan a la persona. Al unirse se avisa: «Tus entrenos no privados se verán en este crew desde hoy». Acceso a la app en el feed (botón «Crews»), no como pestaña.
 - Límites y borrar cuenta (08-10-2026, `supabase/limites-y-cuenta.sql`): `refresh_app_limits()` corre cada hora (pg_cron) y mide base de datos (500 MB), archivos de fotos (1 GB), personas activas en 30 días (50.000) y R2 estimado (10 GB); al 85 % de cualquiera enciende el freno (`app_braked()`: bloquea cuentas nuevas con un trigger en `auth.users` que nunca falla por error propio, y `create_story`); se apaga al bajar del 75 %. El administrador también puede encenderlo a mano (`admin_set_brake`). `admin_usage()` alimenta el termómetro. Borrar cuenta = 2 pasos desde la app: `prepare_account_deletion()` (marca historias y devuelve rutas de archivos para borrarlos en el Worker y en Storage) y luego `delete_my_account()` (los crews con más gente pasan al miembro más antiguo; borra `auth.users` y el resto cae en cascada). Las cuentas de administrador no se borran desde la app. La transferencia (egress) y las peticiones del Worker no se pueden medir desde SQL: se ven en los paneles.
 - Bienvenida de la app de Xcode (08-10-2026, opción B de 3): degradado carmesí a pantalla completa, logo de cristal arriba a la izquierda, «Entrena. Anota. Mejora.» entrando palabra por palabra, texto «Tu rutina lista en un minuto. Tus series, tus récords y tu progreso, siempre contigo.», «Empezar» blanco y «Ya tengo cuenta» en texto. Animación ≤ 2 s, sin animación con «Reducir movimiento». Descartadas: logo sobrio (A) y anillo de la semana (C).
+
+- Web de macros (30-11-2026): el dueño la pidió estilo Fitia, limpia y para móvil, y eligió alojarla en `macros/` de este
+  repo (desde la sesión no se pudo crear un repo nuevo). Es independiente de Gym Tracker: verde como color principal,
+  decimales con punto como su plan de comidas. Los dos service workers solo borran cachés con su propio prefijo
+  (`gymtrack-` / `mis-macros-`), porque todas las webs de `khuertamejia-boop.github.io` comparten las cachés del navegador.
 
 ## Plan: app nativa para iOS (decidido el 26-09-2026)
 
