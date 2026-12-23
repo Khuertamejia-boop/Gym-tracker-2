@@ -147,6 +147,14 @@ else:
     lstr=1.0; ladd=0.0
 d=M('ADD',d,ladd)
 rt=udim('red'); rs=N.new('ShaderNodeSeparateColor'); L.new(rt.outputs['Color'],rs.inputs[0]); red=rs.outputs[0]
+if E('KNRED',0)>0 and 'restco' in have:
+    # around the knee the tips of the hamstrings (tendons) and the top of the calf fade to white: no ragged red specks when the knee bends.
+    # hamstrings = map red above KNTH, calf = below it (give the calf an intensity < KNTH in mapas.sh). Rest heights from the knee joint:
+    # hamstring red 0 -> 1 from KNA to KNB above it, calf red 0 -> 1 from KCA to KCB below it
+    _zk=float(_rest['bh'][_bn.index('shin.L')][2]); _kz=N.new('ShaderNodeSeparateXYZ'); L.new(A('restco').outputs['Vector'],_kz.inputs[0]); _ky=_kz.outputs['Y']; _kz=_kz.outputs['Z']; _ya=float(_rest['bh'][_bn.index('shin.L')][1])
+    _kh=SS(_kz,_zk+E('KNA',0.010),_zk+E('KNB',0.050)); _kc=M('MAXIMUM',SS(_kz,_zk-E('KCA',0.020),_zk-E('KCB',0.070)),SS(_kz,_zk+0.20,_zk+0.25))
+    _kc=M('MULTIPLY',_kc,M('MAXIMUM',SS(_ky,_ya+E('KCY0',0.008),_ya+E('KCY1',0.024)),SS(_kz,_zk-0.09,_zk-0.12)))      # its thin tip on the inner side of the shin (pes anserinus)
+    _ih=M('GREATER_THAN',red,E('KNTH',0.72)); red=M('MULTIPLY',red,M('ADD',M('MULTIPLY',_ih,_kh),M('MULTIPLY',M('SUBTRACT',1.0,_ih),_kc)))
 if E('RSOFT',0)>0 and os.path.exists(os.path.join(MAPS,'redd16.1001.png')):
     # soft outer border of the red: the red fades in over RSOFT mm from the border with the grey muscles
     _rd=udim('redd16','Cubic'); _rds=N.new('ShaderNodeSeparateColor'); L.new(_rd.outputs['Color'],_rds.inputs[0])

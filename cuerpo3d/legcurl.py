@@ -130,6 +130,6 @@ for n in ('Barra','Discos'):
 md.show_viewport=True
 import skinstack as D_skin
 D_skin.build(hi,rig,md,E)
-import legext_geo
-legext_geo.build(hi,rig,KNEE,HANDLE,RECL,FLEX,E)
+import importlib
+importlib.import_module(os.environ.get('GEO','legext_geo')).build(hi,rig,KNEE,HANDLE,RECL,FLEX,E)
 bpy.ops.wm.save_as_mainfile(filepath=out)

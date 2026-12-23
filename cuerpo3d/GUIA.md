@@ -24,6 +24,7 @@ de esta guía y Claude seguirá desde aquí.
 | **Versión mujer** (cuerpo, rostro, moño, top deportivo) | v3 (28-10-2026), falta el visto bueno | `ejemplos/mujer_v3_*.jpg` |
 | **Rostro y corte de cabello del hombre** (rostro fuerte, corte «skin fade», ojos con vida) | v14 (12-11-2026, sección 5s) + unión con el cuello sin línea, cuello que sube natural hasta la mandíbula (v16) y lado del cuello en una sola línea, sin bulto bajo las orejas (v17, 13-11-2026, sección 5t), falta el visto bueno; solo está posado de nuevo el doble bíceps (fotograma 30) | `ejemplos/rostro_v14_antes_despues.jpg`, `cuello_v17_antes_despues.jpg`, `union_cuello_v16_antes_despues.jpg`, `rostro_v17_vistas.jpg`, `doble_biceps_v17_en_fondo_app.jpg` |
 | **Dominadas** (agarre ancho, de espaldas, con el rostro y el cuello v17) | v2 (26-11-2026: short más alto, sobre todo detrás; sección 5u), falta el visto bueno | `ejemplos/dominadas_v2.mp4`, `.gif`, `dominadas_v2_posiciones.jpg`, `short_antes_ahora.jpg` |
+| **Curl de femorales sentado** (máquina, de lado tres cuartos) | v1 (23-12-2026, sección 5v), falta el visto bueno | `ejemplos/femoral_sentado_v1.mp4`, `.gif`, `femoral_sentado_v1_posiciones.jpg` |
 | Peso muerto con barra (convencional) | aprobado (v2, 23-10-2026): barra sin atravesar las piernas, subida rápida y bajada lenta | `ejemplos/pesomuerto_v2.gif`, `.mp4` |
 | Curl de bíceps a un brazo con mancuerna (de pie) | v2 (28-10-2026): estilo v10 y cuerpo v2; falta el visto bueno | `ejemplos/curl_un_brazo_v2.mp4`, `.gif` |
 | Mapa de músculos: espalda, brazos, piernas | hecho | |
@@ -53,7 +54,7 @@ export GT3D=~/cuerpo3d-trabajo                      # en CADA terminal nueva
 ```
 cuerpo3d/
   *.py *.sh *.env   posturas y animación: facepull.py (+ facepull_geo.py máquina), barrow.py (remo),
-                    pullup*.py, curl*.py, legcurl.py, legext.py, bench*.py; anim_<ejercicio>.sh = un fotograma
+                    pullup*.py, curl*.py, legcurl.py (+ femoral_geo.py, femoralfix.py), legext.py, bench*.py; anim_<ejercicio>.sh = un fotograma
                     skinstack.py + corskin.py (piel), arap2.py (relaja hombros), handrig.py (dedos y agarre)
                     agarre_final.env (ajustes del agarre, se carga en todas las animaciones)
   w/                bases del cuerpo: NB_mc_row.blend (remo, face pull), NB_mc.blend (press, extensión),
@@ -905,6 +906,29 @@ STYLE=style_app YAW=180 PIT=4 TX=0 TY=0 TZ=1.30 OSC=4.2 ill/render31.sh DMf maps
   (`SHUP0`, `SHUP1`, `SHA0`, `SHA1` en `rendsculpt.py`: mide el borde de arriba del short por ángulo en la postura de
   reposo y lo sube con el mismo borde limpio del bajo) y ya va en `ill/style_app.env`, así que todo lo que se renderice
   con ese estilo sale con el short más alto. `ejemplos/short_antes_ahora.jpg` (colgado y arriba).
+
+## 5v. Curl de femorales sentado (23-12-2026, v1: `ejemplos/femoral_sentado_v1.mp4`, `.gif`, `femoral_sentado_v1_posiciones.jpg`)
+
+Pedido del dueño: «Anima un curl de femorales sentado». Postura de `legcurl.py` (respaldo reclinado 14°, rodilla en el eje de
+la máquina, flexión de 12° a 100°, manos en las asas) sobre la base actual (`w/NB_mc_row3.blend`).
+```bash
+export GT3D=~/cuerpo3d-trabajo; cd $GT3D
+ill/mapas.sh maps_fem "biceps_femoris:1,semitendinosus:1,semimembranosus:1,gastrocnemius:0.45"
+PFX=FS; export PFX; seq 0 30 | xargs -P 3 -I{} ./anim_femoral.sh {} 60
+export STYLE=style_app KNRED=1 YAW=70 PIT=4 TY=0.36 TZ=0.722 OSC=2.8 SMP=28
+ill/renderpar.sh FS maps_fem femoral && ill/render31.sh FS maps_fem femoral
+```
+- `anim_femoral.sh` = `legcurl.py` (con `GEO=femoral_geo`) -> `femoral_geo.py` (máquina) -> `femoralfix.py` (contracción).
+- **Máquina** (`femoral_geo.py`): estilo de siempre (estructura gris clara, almohadillas y patas negras, pila de pesas que sube
+  con el recorrido, `LIFT`). Todo lo mecánico (columna, disco del eje, palanca, brazo del rodillo de los muslos) va en el lado
+  LEJANO a la cámara, para que no tape la rodilla ni los femorales. Asiento corto (`SEATF`) e inclinado (`TILT=6`): deja libre la
+  parte de atrás de la rodilla. Pila detrás del respaldo (`TOWDY`, `TOWH`).
+- **Sentado de verdad**: los glúteos quedaban 4 cm más bajos que el muslo y este flotaba; `press()` los aplana contra el asiento.
+- **Contracción** (`femoralfix.py`): los femorales se llenan hasta 9 mm con la flexión (`HAMP`) y el gemelo 4 mm (`CAMP`).
+- **Rojo**: femorales a 1, gemelo a 0,45 (ayuda a doblar la rodilla). `KNRED=1` (en `rendsculpt.py`, apagado por defecto) hace que el rojo
+  se desvanezca en los tendones junto a la rodilla; sin esto salían puntitas rojas rotas. Distingue femoral y gemelo por la
+  intensidad (`KNTH=0.72`): NO usarlo con el gemelo a 1 (elevaciones de gemelos).
+- `ill/renderpar.sh`: fotogramas finales de dos en dos (tres a la vez se queda sin memoria); después `render31.sh` arma GIF y MP4.
 
 ## 6. Decisiones de estilo del dueño (no deshacer)
 
