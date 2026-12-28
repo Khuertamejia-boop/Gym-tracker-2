@@ -1,6 +1,6 @@
 // Prueba de navegador (Playwright). Se ejecuta con tests/run.sh.
 // Web de macros (macros/): resumen del día, marcar comidas, intercambiar y agregar alimentos,
-// plan semanal por tipo de día, compras, progreso y guía. Capturas en modo claro y oscuro.
+// plan semanal por tipo de día, compras, progreso y guía. Siempre en modo claro, aunque el iPhone esté en oscuro.
 const { chromium, devices } = require('playwright');
 const OUT = process.env.OUT;
 const URL = 'http://localhost:8766/macros/';
@@ -12,6 +12,11 @@ const URL = 'http://localhost:8766/macros/';
     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     p.on('dialog', (d) => d.accept());
     await p.goto(URL); await p.waitForTimeout(500);
+
+    // Solo modo claro, también con el teléfono en oscuro
+    const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    console.log(scheme, 'fondo:', fondo);
+    if (fondo !== 'rgb(242, 242, 238)') errs.push('la web no se ve en modo claro con el teléfono en ' + scheme);
 
     // Plan por defecto: 7 días cerca de 2,015 kcal y 4 días de gym
     const plan = await p.evaluate(() => S.plan.map((d) => ({ type: d.type, kcal: Math.round(dayTotals(d).kcal), p: Math.round(dayTotals(d).p) })));

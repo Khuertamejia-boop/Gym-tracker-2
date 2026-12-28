@@ -138,7 +138,7 @@ Sin compilación: HTML + CSS + JavaScript (módulos ES) servidos tal cual.
 
 - Web de macros (30-11-2026): el dueño la pidió estilo Fitia, limpia y para móvil, y eligió alojarla en `macros/` de este
   repo (desde la sesión no se pudo crear un repo nuevo). Es independiente de Gym Tracker: verde como color principal,
-  decimales con punto como su plan de comidas. Los dos service workers solo borran cachés con su propio prefijo
+  decimales con punto como su plan de comidas. Solo modo claro (27-12-2026, lo pidió el dueño). Los dos service workers solo borran cachés con su propio prefijo
   (`gymtrack-` / `mis-macros-`), porque todas las webs de `khuertamejia-boop.github.io` comparten las cachés del navegador.
 
 ## Plan: app nativa para iOS (decidido el 26-09-2026)

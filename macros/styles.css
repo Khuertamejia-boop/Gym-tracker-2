@@ -16,22 +16,7 @@
   --radius: 20px;
   --shadow: 0 1px 2px rgba(21, 24, 26, .04), 0 8px 24px rgba(21, 24, 26, .05);
   --tabbar: 64px;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0D0E0F;
-    --card: #191B1D;
-    --ink: #F1F2F3;
-    --ink2: #A6ACB1;
-    --ink3: #6C7277;
-    --line: #26292C;
-    --fill: #24272A;
-    --accent: #3BB57C;
-    --accent-soft: #15302A;
-    --shadow: none;
-  }
+  color-scheme: only light;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
