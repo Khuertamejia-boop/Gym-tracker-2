@@ -44,7 +44,7 @@ Sin compilación: HTML + CSS + JavaScript (módulos ES) servidos tal cual.
 - `worker/historias.js` + `supabase/historias-parte1.sql`/`historias-parte2.sql` — backend de las historias de 24 h de la app de iPhone (Cloudflare R2 + Worker, y Supabase). La web no las usa.
 - `sw.js` — funciona sin señal: abre desde la caché y descarga versiones nuevas en segundo plano.
 - `macros/` — web aparte **Mis macros** (macros y plan semanal de comidas, 30-11-2026): JS clásico sin módulos, datos en
-  `localStorage` (`misMacros.v1`), su propio `macros/sw.js` (caché `mis-macros-vN`: súbela si cambias sus archivos).
+  `localStorage` (`misMacros.v1`), su propio `macros/sw.js` (si cambias sus archivos, sube `VERSION` ahí y `APP_VERSION` en `macros/app.js`, iguales).
   El `sw.js` de Gym Tracker no la intercepta. Prueba: `tests/macros.test.js`. Detalles en `macros/README.md`.
 
 ## Estilo y preferencias del dueño

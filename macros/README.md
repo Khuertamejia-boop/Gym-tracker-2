@@ -33,7 +33,7 @@ Los días de gym se cambian desde la pestaña Plan.
 1. Abre https://khuertamejia-boop.github.io/Gym-tracker-2/macros/ en Safari.
 2. Toca Compartir → **Agregar a inicio**.
 
-Si cambias archivos de la web, sube la versión de `CACHE` en `sw.js` (`mis-macros-v2`, `v3`…) para que el iPhone descargue la nueva.
+Si cambias archivos de la web, sube el número en dos sitios: `VERSION` en `sw.js` y `APP_VERSION` en `app.js` (iguales). La web se actualiza sola al abrirla o volver a ella; también hay un botón en Ajustes → **Buscar actualización**.
 
 ## Datos
 

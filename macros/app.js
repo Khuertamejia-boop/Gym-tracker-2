@@ -2,6 +2,7 @@
 
 /* ================= Utilidades ================= */
 const KEY = 'misMacros.v1';
+const APP_VERSION = 4; // igual que VERSION en sw.js
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 const LIQUID = new Set(['leche', 'limon']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -477,7 +478,7 @@ function closeSheet() {
   w.classList.remove('in');
   document.body.classList.remove('noscroll');
   SH = null;
-  setTimeout(() => { if (!SH) { w.classList.remove('open'); w.innerHTML = ''; } }, 230);
+  setTimeout(() => { if (!SH) { w.classList.remove('open'); w.innerHTML = ''; if (updatePending) applyUpdate(); } }, 230);
 }
 
 // --- Editar / agregar un alimento ---
@@ -619,6 +620,10 @@ function openSettings() {
     <p class="hint" id="g-check"></p>
     <div class="sh-actions one"><button class="btn" data-act="savegoals">Guardar metas</button></div>
     <div class="sep"></div>
+    <h3 class="sh-sec">Actualización</h3>
+    <p class="sh-sub">Versión ${APP_VERSION}. Actualizar no borra tus datos.</p>
+    <div class="sh-actions one"><button class="btn soft" data-act="update">Buscar actualización</button></div>
+    <div class="sep"></div>
     <h3 class="sh-sec">Respaldo</h3>
     <p class="sh-sub">Tus datos se guardan solo en este dispositivo. Exporta un respaldo de vez en cuando.</p>
     <div class="sh-actions" style="grid-template-columns:1fr 1fr">
@@ -755,6 +760,7 @@ const SHEET = {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
+  update(b) { updateNow(b); },
   resetplan() {
     if (!confirm('¿Restablecer el plan semanal original? Tus registros de Hoy, peso y cintura se mantienen.')) return;
     S.plan = buildDefaultPlan(); save(); closeSheet(); render(); toast('Plan restablecido');
@@ -814,6 +820,53 @@ document.addEventListener('visibilitychange', () => {
 
 render();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* ================= Actualizaciones ================= */
+const canSW = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost');
+let updatePending = false;
+
+// No recargar mientras escribes o tienes una hoja abierta: se hace al terminar.
+function applyUpdate() {
+  if (SH || (document.activeElement && document.activeElement.matches('input, select'))) { updatePending = true; return; }
+  location.reload();
+}
+
+async function updateNow(btn) {
+  btn.disabled = true; btn.textContent = 'Buscando…';
+  const back = msg => { btn.disabled = false; btn.textContent = 'Buscar actualización'; toast(msg); };
+  let latest;
+  try {
+    const res = await fetch('sw.js', { cache: 'no-store' });
+    latest = res.ok && +(/VERSION = (\d+)/.exec(await res.text()) || [])[1];
+    if (!latest) throw new Error('version');
+  } catch (e) { back('No se pudo comprobar. Revisa tu internet'); return; }
+  if (latest <= APP_VERSION) { back('Ya tienes la última versión'); return; }
+  btn.textContent = 'Actualizando…';
+  SH = null; // deja que la recarga ocurra en cuanto la versión nueva esté lista
+  btn.blur();
+  // Respaldo: si en 12 s no se activó sola, quitar la copia guardada y abrir la de internet. Tus datos no se tocan.
+  setTimeout(async () => {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.unregister();
+      for (const k of await caches.keys()) if (k.startsWith('mis-macros-')) await caches.delete(k);
+    } catch (e) { /* sin copia guardada */ }
+    location.reload();
+  }, 12000);
+  if (canSW) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+}
+
+if (canSW) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  let first = !hadSW;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (first) { first = false; return; } // primera visita: ya es la versión nueva
+    applyUpdate();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
+  // El iPhone deja la app dormida en vez de cerrarla: al volver, buscar versión nueva.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (updatePending) { applyUpdate(); return; }
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  });
 }
