@@ -3,6 +3,7 @@
 Cada actualización de la app, de la más nueva a la más antigua.
 
 ## 2026-12-27
+- **Mis macros**: textos, filas y botones más pequeños (escala similar a la de Fitia) y las calorías ahora se ven en un arco.
 - **Mis macros** con diseño nuevo, más simple: 3 pestañas (Hoy, Compras y Progreso), tarjetas blancas con dibujo por alimento, un check por alimento, resumen que se queda fijo al bajar y barra flotante. El plan semanal ahora se ve tocando cada día en Hoy y se cambia con «todos los lunes». Se quitaron las pestañas Plan y Guía.
 - **Mis macros** se ve siempre en modo claro, aunque el iPhone esté en modo oscuro. Gym Tracker no cambia.
 - **Mis macros** se actualiza sola al abrirla, y en Ajustes hay un botón nuevo, «Buscar actualización», con el número de versión. Arregla que el iPhone siguiera mostrando la versión vieja (en modo oscuro).

@@ -2,7 +2,7 @@
 
 /* ================= Utilidades ================= */
 const KEY = 'misMacros.v1';
-const APP_VERSION = 6; // igual que VERSION en sw.js
+const APP_VERSION = 7; // igual que VERSION en sw.js
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 const LIQUID = new Set(['leche', 'limon']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -164,6 +164,12 @@ function bar(v, goal) {
   const pct = Math.min(100, goal ? (v / goal) * 100 : 0);
   return `<div class="bar${goal && v > goal * 1.05 ? ' over' : ''}"><i style="width:${pct}%"></i></div>`;
 }
+function arc(v, goal) {
+  const pct = Math.min(100, goal ? (v / goal) * 100 : 0), d = 'M14 88 A176 176 0 0 1 286 88';
+  return `<div class="arc${goal && v > goal * 1.05 ? ' over' : ''}"><svg viewBox="0 14 300 86" aria-hidden="true">
+      <path class="t" d="${d}"/>${pct > 0 ? `<path class="v" d="${d}" pathLength="100" stroke-dasharray="${pct.toFixed(1)} 200"/>` : ''}</svg>
+    <p class="sum-k arc-in"><b>${fmt(v)}</b> / ${fmt(goal)} kcal</p></div>`;
+}
 function header(title, extra) {
   return `<header class="top"><h1>${esc(title)}</h1><div class="top-r">${extra || ''}
     <button class="icon-btn" data-act="settings" aria-label="Ajustes">${ICON.gear}</button></div></header>`;
@@ -229,8 +235,7 @@ VIEWS.hoy = () => {
   const e = dayTotals(day, true), g = S.goals, left = Math.round(g.kcal - e.kcal);
   const mac = (l, v, goal) => `<div><span>${l}</span><b>${fmt(v)} / ${fmt(goal)}<small> g</small></b>${bar(v, goal)}</div>`;
   h += `<section class="card summary">
-    <p class="sum-k"><b>${fmt(e.kcal)}</b> / ${fmt(g.kcal)} kcal</p>
-    ${bar(e.kcal, g.kcal)}
+    ${arc(e.kcal, g.kcal)}
     <p class="sum-l">${left >= 0 ? `Te quedan <b>${fmt(left)} kcal</b>` : `Te pasaste por <b>${fmt(-left)} kcal</b>`}</p>
     <div class="macros">${mac('Proteína', e.p, g.p)}${mac('Carbos', e.c, g.c)}${mac('Grasas', e.f, g.f)}</div>
   </section>`;
