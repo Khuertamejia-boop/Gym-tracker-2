@@ -2,7 +2,7 @@
 
 /* ================= Utilidades ================= */
 const KEY = 'misMacros.v1';
-const APP_VERSION = 7; // igual que VERSION en sw.js
+const APP_VERSION = 8; // igual que VERSION en sw.js
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 const LIQUID = new Set(['leche', 'limon']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -259,27 +259,18 @@ VIEWS.hoy = () => {
 const litros = ml => String(Math.round((ml || 0) / 10) / 100);
 
 VIEWS.compras = () => {
-  let total = 0, done = 0, body = '';
-  SHOPPING.forEach(([group, items], gi) => {
-    body += `<h2 class="sec">${esc(group)}</h2><section class="card list">`;
-    items.forEach((text, ii) => {
-      const id = `${gi}.${ii}`, on = !!S.shop[id];
-      const cut = text.indexOf(': ');
-      const name = cut > 0 ? text.slice(0, cut) : text, qty = cut > 0 ? text.slice(cut + 2) : '';
-      total++; if (on) done++;
-      body += `<button class="li${on ? ' on' : ''}" data-act="shop" data-id="${id}"><span class="box">${ICON.check}</span>
-        <span class="li-t"><b>${esc(name)}</b>${qty ? `<small>${esc(qty)}</small>` : ''}</span></button>`;
-    });
-    body += '</section>';
-  });
-  const pct = total ? (done / total) * 100 : 0;
-  let h = header('Compras');
-  h += `<section class="card shop-sum"><div class="row-h"><h3>${done} de ${total} listos</h3>
-      <button class="link" data-act="shopreset">Desmarcar todo</button></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
-    <p class="note">Para 7 días. Pesos en crudo, como se compran.</p>
-  </section>`;
-  return h + body;
+  const all = SHOPPING.flatMap(([, items]) => items), left = all.filter(([id]) => !S.shop[id]).length;
+  return header('Compras') + `<section class="card shop">
+    <div class="row-h"><h3>${left ? `Faltan ${left} de ${all.length}` : 'Todo listo'}</h3>
+      <button class="link" data-act="shopreset">Nueva semana</button></div>
+    ${bar(all.length - left, all.length)}
+    ${SHOPPING.map(([zone, items]) => `<h4>${esc(zone)}</h4><div class="sg">${items.map(([id, emoji, name, qty]) => {
+      const on = !!S.shop[id];
+      return `<button class="si${on ? ' on' : ''}" data-act="shop" data-id="${id}" aria-pressed="${on}">
+        <span class="si-e" aria-hidden="true">${emoji}</span><span class="si-t"><b>${esc(name)}</b><small>${esc(qty)}</small></span><i>${ICON.check}</i></button>`;
+    }).join('')}</div>`).join('')}
+  </section>
+  <p class="foot">Para 7 días. Pesos en crudo, como se compran.</p>`;
 };
 
 function sortedWeights() { return [...S.weights].sort((a, b) => (a.d < b.d ? -1 : 1)); }
@@ -622,7 +613,7 @@ const MAIN = {
   },
   settings() { openSettings(); },
   shop(b) { S.shop[b.dataset.id] = !S.shop[b.dataset.id]; if (!S.shop[b.dataset.id]) delete S.shop[b.dataset.id]; save(); render(); },
-  shopreset() { if (confirm('¿Desmarcar toda la lista?')) { S.shop = {}; save(); render(); } },
+  shopreset() { if (confirm('¿Empezar una semana nueva? Se desmarca toda la lista.')) { S.shop = {}; save(); render(); } },
   addw() { addEntry('weights', 'kg', '#w-kg', '#w-date', 30, 250, 'un peso'); },
   delw(b) { S.weights = S.weights.filter(x => x.d !== b.dataset.d); save(); render(); },
   addwaist() { addEntry('waist', 'cm', '#c-cm', '#c-date', 40, 200, 'una medida'); },

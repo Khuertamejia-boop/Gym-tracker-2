@@ -168,49 +168,42 @@ function buildDefaultPlan() {
 const DEFAULT_GOALS = { kcal: 2015, p: 178, c: 218, f: 54, fib: 45, water: 3000, waterGym: 750 };
 const DEFAULT_PROFILE = { height: 1.78, start: 82, target: 79 };
 
-/* Lista de compras semanal (cantidades en crudo, como se compran). */
+/* Lista de compras semanal (cantidades en crudo, como se compran), por zonas del supermercado.
+   [id, dibujo, nombre, cantidad]. El id es fijo: con él se guarda lo ya marcado, no lo cambies ni lo reutilices. */
 const SHOPPING = [
-  ['Proteínas', [
-    'Pechuga de pollo sin piel ni hueso: 1.25 kg',
-    'Filete de tilapia: 1 kg',
-    'Filete de jurel o bonito: 400 g',
-    'Huevos: 14',
+  ['Carnes, huevos y lácteos', [
+    ['0.0', '🍗', 'Pechuga de pollo', '1.25 kg, sin piel'],
+    ['0.1', '🐟', 'Filete de tilapia', '1 kg'],
+    ['0.2', '🐟', 'Jurel o bonito', '400 g, en filete'],
+    ['0.3', '🥚', 'Huevos', '14'],
+    ['1.0', '🍶', 'Yogur griego', '1.05 kg, sin azúcar'],
+    ['1.1', '🥛', 'Leche', '1.5 L, descremada'],
   ]],
-  ['Lácteos', [
-    'Yogur griego natural sin azúcar: 1.05 kg',
-    'Leche descremada: 1.5 L',
+  ['Frutas y verduras', [
+    ['2.0', '🥔', 'Papa blanca', '2.5–3 kg'],
+    ['3.0', '🥦', 'Brócoli', '2 cabezas (700 g)'],
+    ['3.1', '🥕', 'Zanahoria', '6–7 (700 g)'],
+    ['3.2', '🍅', 'Tomate', '6 (700 g)'],
+    ['3.3', '🥬', 'Lechuga', '2'],
+    ['3.4', '🍋', 'Limón', '6–8'],
+    ['4.0', '🍌', 'Plátano de seda', '7'],
+    ['4.1', '🍓', 'Fresas', '700 g'],
+    ['5.0', '🥑', 'Palta', '3, no todas maduras'],
+    ['7.1', '🥒', 'Pepino', 'Opcional'],
   ]],
-  ['Carbohidratos', [
-    'Papa blanca: 2.5–3 kg',
-    'Lentejas secas: 250 g',
-    'Avena en hojuelas: 350 g (una bolsa de 400–500 g)',
-    'Galletas de arroz: 14 unidades (1 paquete)',
+  ['Abarrotes', [
+    ['2.1', '🍲', 'Lentejas secas', '250 g'],
+    ['2.2', '🥣', 'Avena en hojuelas', '350 g'],
+    ['2.3', '🍘', 'Galletas de arroz', '14 (1 paquete)'],
+    ['5.1', '🌰', 'Almendras', '105 g'],
+    ['6.0', '🌱', 'Chía', '70 g'],
+    ['6.1', '🫒', 'Aceite de oliva', '70 ml'],
+    ['6.2', '🪵', 'Canela', 'Si te falta'],
+    ['6.3', '🧂', 'Sal yodada', 'Si te falta'],
   ]],
-  ['Verduras', [
-    'Brócoli: 700 g (2 cabezas)',
-    'Zanahoria: 700 g (6–7 unidades)',
-    'Tomate: 700 g (6 unidades)',
-    'Lechuga: 2 unidades',
-    'Limón: 6–8',
-  ]],
-  ['Frutas', [
-    'Plátano de seda: 7',
-    'Fresas: 700 g',
-  ]],
-  ['Grasas', [
-    'Palta: 3 (unas maduras y otras verdes para que duren la semana)',
-    'Almendras: 105 g (una bolsa de 100–150 g)',
-  ]],
-  ['Despensa (solo si te falta)', [
-    'Chía: 70 g (una bolsa de 100 g)',
-    'Aceite de oliva: 70 ml',
-    'Canela',
-    'Sal yodada',
-    'Whey: 210 g de tu pote (7 scoops; el pote dura unos 83 días)',
-  ]],
-  ['Opcional', [
-    'Creatina monohidrato',
-    'Pepino, gelatina sin azúcar e infusiones, para el hambre',
+  ['Suplementos', [
+    ['6.4', '🥤', 'Whey', '7 scoops (210 g)'],
+    ['7.0', '💪', 'Creatina', 'Opcional'],
   ]],
 ];
 

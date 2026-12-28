@@ -123,10 +123,21 @@ const URL = 'http://localhost:8766/macros/';
     // Compras
     await p.click('.tab[data-view="compras"]');
     await p.click('[data-act="shop"][data-id="0.0"]');
-    const listos = await p.textContent('.shop-sum h3');
+    const listos = await p.textContent('.shop h3');
     console.log(scheme, 'compras:', listos);
-    if (!listos.startsWith('1 de 26')) errs.push('la lista de compras no marca');
+    if (listos !== 'Faltan 25 de 26') errs.push('la lista de compras no marca');
+    // Debe verse entera sin bajar en un iPhone Pro Max (descontando la barra de estado y el borde inferior)
+    const antesVp = p.viewportSize();
+    await p.setViewportSize({ width: 430, height: 856 }); await p.waitForTimeout(200);
+    const cabe = await p.evaluate(() => {
+      const cut = [...document.querySelectorAll('.si b, .si small')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent);
+      const ids = SHOPPING.flatMap(([, i]) => i.map((x) => x[0]));
+      return { sobra: Math.round(document.querySelector('.tabbar nav').getBoundingClientRect().top - [...document.querySelectorAll('.si')].pop().getBoundingClientRect().bottom), cut, unicos: new Set(ids).size };
+    });
+    console.log(scheme, 'compras en una pantalla:', JSON.stringify(cabe));
+    if (cabe.sobra < 0 || cabe.unicos !== 26) errs.push('la lista de compras no entra en una pantalla');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-4-compras.png` });
+    await p.setViewportSize(antesVp);
 
     // Progreso: pesadas de 3 semanas y regla de ajuste
     await p.evaluate(() => {

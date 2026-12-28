@@ -11,7 +11,7 @@ Publicada en **https://khuertamejia-boop.github.io/Gym-tracker-2/macros/**. Vive
 Tres pestañas:
 
 - **Hoy:** calorías y macros del día arriba (se quedan fijos al bajar) y las comidas en tarjetas. Marcas cada alimento con su check, o la comida entera con «Marcar todo». Al tocar un alimento cambias la cantidad o lo cambias por otro equivalente; con «+» agregas. La tira de la semana muestra el menú de cada día. Al final, agua y hábitos.
-- **Compras:** la lista semanal con casillas.
+- **Compras:** la lista semanal en dos columnas, por zonas del supermercado. «Nueva semana» la desmarca.
 - **Progreso:** peso con promedio de 7 días y gráfica, cintura y si toca ajustar el plan.
 
 El plan de la semana se edita desde Hoy: el botón de arriba (Gym tarde, Descanso…) cambia cuándo entrenas, y el interruptor «todos los lunes» deja el cambio fijo para ese día de la semana. Sin él, el cambio es solo de ese día.
