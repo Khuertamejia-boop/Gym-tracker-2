@@ -44,6 +44,7 @@ const srv = http.createServer((q, r) => {
   const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   if (fondo !== 'rgb(242, 242, 238)') errs.push('sigue oscura: ' + fondo);
 
+  if (!(await p.evaluate(() => S.plan.every((d) => d.meals.E.items[0].f === 'whey')))) errs.push('el plan guardado no recibió el scoop');
   const abrir = async () => { await p.click('[data-act="settings"]'); await p.waitForTimeout(350); };
   await abrir();
   await p.click('#sheet [data-act="update"]'); await p.waitForTimeout(500);

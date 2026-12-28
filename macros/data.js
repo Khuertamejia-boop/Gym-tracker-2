@@ -33,7 +33,7 @@ const FOOD_ROWS = {
 
   leche:     ['Leche descremada', 'lacteo', 34, 3.4, 5.0, 0.1, 0],
   yogur:     ['Yogur griego natural sin azúcar', 'lacteo', 59, 10.3, 3.6, 0.4, 0],
-  whey:      ['Proteína whey', 'lacteo', 400, 80.0, 10.0, 5.0, 0, 'scoop', 30],
+  whey:      ['Whey Gold Pro vainilla (Level Pro)', 'lacteo', 400, 80.0, 10.0, 3.33, 0, 'scoop', 30],
 
   palta:     ['Palta', 'grasa', 160, 2.0, 8.5, 14.7, 6.7],
   aceite:    ['Aceite de oliva', 'grasa', 884, 0, 0, 100, 0, 'cdta', 5],
@@ -112,16 +112,16 @@ const SLOT_NOTES = {
   B: 'Ensalada con limón.',
   C: 'Pesos en cocido.',
   D: 'Carbos rápidos, sin fibra.',
-  E: 'Yogur con ≥9 g de proteína por 100 g. Si no, 1 scoop de whey + 100 g de yogur.',
+  E: 'Scoop en 250–300 ml de agua. Si entrenas de noche, tómalo al salir del gym y el yogur al llegar a casa.',
 };
 
-const MEAL_A = [['avena', 50], ['leche', 200], ['chia', 10], ['huevo', 100], ['clara', 99], ['fresas', 100]];
+const MEAL_A = [['avena', 50], ['leche', 200], ['chia', 10], ['huevo', 100], ['fresas', 100]];
 const MEAL_B_LENTEJAS = [['pollo', 130], ['lentejas', 150], ['lechuga', 100], ['tomate', 100], ['limon', 15], ['palta', 50], ['aceite', 5]];
 const MEAL_B_PAPA = [['pollo', 130], ['papa', 200], ['lechuga', 100], ['tomate', 100], ['limon', 15], ['palta', 50], ['aceite', 5]];
 const MEAL_C_TILAPIA = [['tilapia', 150], ['papa', 250], ['brocoli', 100], ['zanahoria', 100], ['aceite', 5]];
 const MEAL_C_AZUL = [['jurel', 150], ['papa', 250], ['brocoli', 100], ['zanahoria', 100]];
 const MEAL_D = [['platano', 120], ['galleta', 18]];
-const MEAL_E = [['yogur', 250], ['almendras', 15]];
+const MEAL_E = [['whey', 30], ['yogur', 150], ['almendras', 15]];
 
 /* Semana: lentejas en 4 almuerzos (2 tandas) y papa en los otros 3;
    tilapia 5 días y pescado azul 2 (ese día sin aceite en esa comida).
@@ -157,7 +157,7 @@ function buildDefaultPlan() {
   }));
 }
 
-const DEFAULT_GOALS = { kcal: 2015, p: 174, c: 219, f: 54, fib: 45, water: 3000, waterGym: 750 };
+const DEFAULT_GOALS = { kcal: 2015, p: 178, c: 218, f: 54, fib: 45, water: 3000, waterGym: 750 };
 const DEFAULT_PROFILE = { height: 1.78, start: 82, target: 79 };
 
 /* Lista de compras semanal (cantidades en crudo, como se compran). */
@@ -166,10 +166,10 @@ const SHOPPING = [
     'Pechuga de pollo sin piel ni hueso: 1.25 kg',
     'Filete de tilapia: 1 kg',
     'Filete de jurel o bonito: 400 g',
-    'Huevos: 35 (14 enteros + 21 para claras) o 14 huevos + 700 ml de claras líquidas',
+    'Huevos: 14',
   ]],
   ['Lácteos', [
-    'Yogur griego natural sin azúcar: 1.75 kg',
+    'Yogur griego natural sin azúcar: 1.05 kg',
     'Leche descremada: 1.5 L',
   ]],
   ['Carbohidratos', [
@@ -198,6 +198,7 @@ const SHOPPING = [
     'Aceite de oliva: 70 ml',
     'Canela',
     'Sal yodada',
+    'Whey: 210 g de tu pote (7 scoops; el pote dura unos 83 días)',
   ]],
   ['Opcional', [
     'Creatina monohidrato',

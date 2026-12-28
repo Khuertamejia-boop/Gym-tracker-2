@@ -2,7 +2,7 @@
 
 /* ================= Utilidades ================= */
 const KEY = 'misMacros.v1';
-const APP_VERSION = 4; // igual que VERSION en sw.js
+const APP_VERSION = 5; // igual que VERSION en sw.js
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 const LIQUID = new Set(['leche', 'limon']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -45,7 +45,7 @@ const ICON = {
 /* ================= Estado ================= */
 function fresh() {
   return {
-    v: 1,
+    v: 2,
     goals: { ...DEFAULT_GOALS },
     profile: { ...DEFAULT_PROFILE },
     plan: buildDefaultPlan(),
@@ -56,12 +56,33 @@ function fresh() {
     shop: {},
   };
 }
+// v2 (27-12-2026): 1 scoop diario de whey en la última comida; salen las 3 claras y 100 g de yogur.
+// Respeta lo que el usuario haya cambiado, los días pasados y las comidas ya marcadas.
+function upgrade(s) {
+  if (s.v >= 2) return s;
+  const addWhey = meals => {
+    if (Object.values(meals).some(m => m.items.some(i => i.f === 'whey'))) return;
+    const { A, E } = meals;
+    if (!E || E.done) return;
+    const y = E.items.find(i => i.f === 'yogur' && i.g === 250);
+    if (y) y.g = 150;
+    E.items.unshift({ f: 'whey', g: 30 });
+    if (/^Yogur con ≥9 g/.test(E.note || '')) E.note = SLOT_NOTES.E;
+    if (A && !A.done) A.items = A.items.filter(i => !(i.f === 'clara' && i.g === 99));
+  };
+  s.plan.forEach(d => addWhey(d.meals));
+  for (const [date, d] of Object.entries(s.log)) if (date >= todayStr()) addWhey(d.meals);
+  if (s.goals.p === 174) s.goals.p = DEFAULT_GOALS.p;
+  if (s.goals.c === 219) s.goals.c = DEFAULT_GOALS.c;
+  s.v = 2;
+  return s;
+}
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw), f = fresh();
-      return { ...f, ...s, goals: { ...f.goals, ...s.goals }, profile: { ...f.profile, ...s.profile } };
+      return upgrade({ ...f, v: 1, ...s, goals: { ...f.goals, ...s.goals }, profile: { ...f.profile, ...s.profile } });
     }
   } catch (e) { /* datos dañados: empezar de cero */ }
   return fresh();
@@ -436,17 +457,17 @@ VIEWS.guia = () => {
       <li><b>Sal:</b> no la elimines; con el sudor del gym necesitas sodio. Usa sal yodada al cocinar.</li>
       <li><b>Café:</b> solo hasta las 2 p.m.; su efecto dura 5–6 h y de noche te quita sueño.</li>
       <li><b>Creatina monohidrato:</b> 3–5 g diarios, también los días sin gym. Si tienes algún problema renal, consulta antes a un médico.</li>
-      <li><b>Proteína whey:</b> opcional; solo para reemplazar el yogur cuando no tengas.</li>
+      <li><b>Proteína whey:</b> 1 scoop (30 g) al día en la última comida, cerca de las 11 p.m., también los días sin gym. Si entrenas de noche, al salir del gym. Si un día no la tomas, come 250 g de yogur y agrega 3 claras al desayuno.</li>
       <li><b>Sueño:</b> 7 h o más; con menos, el hambre y la fatiga suben.</li>
     </ul>
   </section>`;
 
   h += `<section class="card guide"><h3>Lo que le falta al menú</h3>
-    <p>Casi todo está cubierto; faltan vitamina D y omega-3 de pescado, y el calcio queda justo.</p>
+    <p>Casi todo está cubierto; faltan vitamina D y omega-3 de pescado, y el calcio queda algo bajo.</p>
     <ul>
       <li><b>Omega-3 y vitamina D:</b> pescado azul (jurel, bonito, caballa o sardina) 2 veces por semana; ya está en tu plan.</li>
       <li><b>Vitamina D:</b> 10–15 min de sol en cara y brazos al día. Si quieres suplementar, que un médico mida primero tu nivel.</li>
-      <li><b>Calcio:</b> 50 g más de yogur griego o un vaso de leche descremada lo completa.</li>
+      <li><b>Calcio:</b> prepara el scoop con un vaso de leche descremada en vez de agua (+68 kcal) y queda completo.</li>
       <li><b>Fibra alta (45 g):</b> toma bastante agua. Si te hincha, cambia las lentejas por quinua.</li>
     </ul>
   </section>
@@ -795,7 +816,7 @@ document.addEventListener('change', e => {
       if (!data || !Array.isArray(data.plan) || data.plan.length !== 7 || !data.goals) throw new Error('formato');
       if (!confirm('¿Reemplazar tus datos actuales por este respaldo?')) return;
       const f = fresh();
-      S = { ...f, ...data, goals: { ...f.goals, ...data.goals }, profile: { ...f.profile, ...data.profile } };
+      S = upgrade({ ...f, v: 1, ...data, goals: { ...f.goals, ...data.goals }, profile: { ...f.profile, ...data.profile } });
       save(); closeSheet(); render(); toast('Respaldo importado');
     } catch (err) { toast('El archivo no es un respaldo válido'); }
   };

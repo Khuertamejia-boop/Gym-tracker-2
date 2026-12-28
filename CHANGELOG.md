@@ -5,6 +5,7 @@ Cada actualización de la app, de la más nueva a la más antigua.
 ## 2026-12-27
 - **Mis macros** se ve siempre en modo claro, aunque el iPhone esté en modo oscuro. Gym Tracker no cambia.
 - **Mis macros** se actualiza sola al abrirla, y en Ajustes hay un botón nuevo, «Buscar actualización», con el número de versión. Arregla que el iPhone siguiera mostrando la versión vieja (en modo oscuro).
+- **Mis macros**: el plan incluye 1 scoop diario de Whey Gold Pro en la última comida (cerca de las 11 p.m.). Para mantener las calorías salen las 3 claras del desayuno y 100 g de yogur. Metas nuevas: 178 g de proteína y 218 g de carbos. Se aplica automáticamente a los planes ya guardados, sin tocar los días pasados.
 
 ## 2026-11-30
 - Nueva web aparte, **Mis macros** (carpeta `macros/`, se abre en `…/Gym-tracker-2/macros/`): calorías y macros del día con anillo, plan semanal de comidas de 2,015 kcal, intercambios de alimentos, agua, lista de compras, peso y cintura, y una guía. Tiene sus propios datos y su propia copia sin conexión; no comparte nada con Gym Tracker.

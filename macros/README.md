@@ -4,7 +4,7 @@ Web para llevar mis macros y mi plan semanal de comidas, al estilo Fitia. Pensad
 
 Publicada en **https://khuertamejia-boop.github.io/Gym-tracker-2/macros/**. Vive en la carpeta `macros/` del repo de Gym Tracker, pero es una web aparte: tiene sus propios archivos, su propia caché sin conexión (`mis-macros-vN` en `sw.js`) y sus propios datos (`misMacros.v1`). No comparte nada con Gym Tracker.
 
-**Meta diaria:** 2,015 kcal · 174 g de proteína · 219 g de carbos · 54 g de grasas · 45 g de fibra.
+**Meta diaria:** 2,015 kcal · 178 g de proteína (incluye 1 scoop diario de whey) · 218 g de carbos · 54 g de grasas · 45 g de fibra.
 
 ## Qué tiene
 

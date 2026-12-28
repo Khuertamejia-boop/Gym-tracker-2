@@ -24,12 +24,27 @@ const URL = 'http://localhost:8766/macros/';
     if (plan.some((d) => Math.abs(d.kcal - 2015) > 15)) errs.push('algún día del plan se aleja de 2,015 kcal');
     if (plan.filter((d) => ['noche', 'tarde', 'manana'].includes(d.type)).length !== 4) errs.push('el plan no tiene 4 días de gym');
 
-    // Hoy: nada comido al empezar; al marcar el desayuno suma 533 kcal
+    if (!(await p.evaluate(() => S.plan.every((d) => d.meals.E.items.filter((i) => i.f === 'whey' && i.g === 30).length === 1)))) errs.push('falta el scoop diario');
+
+    // Datos de la versión anterior: se agrega el scoop sin tocar lo pasado, lo ya comido ni lo cambiado
+    const mig = await p.evaluate(() => {
+      const dia = () => ({ type: 'noche', meals: { A: { items: [{ f: 'huevo', g: 100 }, { f: 'clara', g: 99 }], done: false }, E: { items: [{ f: 'yogur', g: 250 }], note: 'Yogur con ≥9 g…', done: false } } });
+      const s = { v: 1, goals: { kcal: 2015, p: 174, c: 200 }, plan: Array.from({ length: 7 }, dia), log: { [addDays(todayStr(), -1)]: dia(), [todayStr()]: dia() } };
+      s.log[todayStr()].meals.A.done = true;
+      s.plan[1].meals.E.items[0].g = 180;
+      upgrade(s); upgrade(s);
+      const r = (d) => ['A', 'E'].map((k) => d.meals[k].items.map((i) => i.f + i.g).join('+')).join(' | ');
+      return [r(s.plan[0]), r(s.plan[1]), r(s.log[addDays(todayStr(), -1)]), r(s.log[todayStr()]), s.goals.p, s.goals.c].join(' ; ');
+    });
+    console.log(scheme, 'migración:', mig);
+    if (mig !== 'huevo100 | whey30+yogur150 ; huevo100 | whey30+yogur180 ; huevo100+clara99 | yogur250 ; huevo100+clara99 | whey30+yogur150 ; 178 ; 200') errs.push('migración incorrecta');
+
+    // Hoy: nada comido al empezar; al marcar el desayuno suma 481 kcal
     const comido = async () => (await p.textContent('.sum-side div:nth-child(2) b')).trim();
     if ((await comido()) !== '0') errs.push('el día no empieza en 0 kcal comidas');
     await p.click('[data-act="done"][data-slot="A"]');
     console.log(scheme, 'comido tras desayuno:', await comido());
-    if ((await comido()) !== '533') errs.push('el desayuno no suma 533 kcal');
+    if ((await comido()) !== '481') errs.push('el desayuno no suma 481 kcal');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-1-hoy.png` });
     await p.screenshot({ path: `${OUT}/macros-${scheme}-1-hoy-completo.png`, fullPage: true });
 
@@ -73,13 +88,14 @@ const URL = 'http://localhost:8766/macros/';
     await p.click('[data-act="ptype"][data-k="descanso"]');
     await p.click('[data-act="wd"][data-i="0"]');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-3-plan.png` });
+    await p.locator('.meal').last().screenshot({ path: `${OUT}/macros-${scheme}-3-scoop.png` });
 
     // Compras
     await p.click('.tab[data-view="compras"]');
     await p.click('[data-act="shop"][data-id="0.0"]');
     const listos = await p.textContent('.shop-sum h3');
     console.log(scheme, 'compras:', listos);
-    if (!listos.startsWith('1 de 25')) errs.push('la lista de compras no marca');
+    if (!listos.startsWith('1 de 26')) errs.push('la lista de compras no marca');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-4-compras.png` });
 
     // Progreso: pesadas de 3 semanas y regla de ajuste
