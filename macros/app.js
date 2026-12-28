@@ -2,7 +2,7 @@
 
 /* ================= Utilidades ================= */
 const KEY = 'misMacros.v1';
-const APP_VERSION = 8; // igual que VERSION en sw.js
+const APP_VERSION = 9; // igual que VERSION en sw.js
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 const LIQUID = new Set(['leche', 'limon']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -283,7 +283,7 @@ function adjustStatus() {
   const ws = sortedWeights(), t = todayStr();
   const w0 = avgWindow(ws, t, 7), w1 = avgWindow(ws, addDays(t, -7), 7), w3 = avgWindow(ws, addDays(t, -21), 7);
   if (!w0 || !w1 || w0.n < 2 || w1.n < 2) {
-    return { id: null, msg: 'Pésate al menos 2 mañanas por semana durante 2 semanas para ver qué ajustar.' };
+    return { id: null, msg: 'Pésate 2 mañanas o más por semana. En 2 semanas te digo si toca ajustar.' };
   }
   const loss = Math.round((w1.avg - w0.avg) * 10) / 10; // positivo = bajaste
   if (loss > 1) return { id: 'fast', msg: `Bajaste ${fmt1(loss)} kg en la última semana.` };
@@ -297,8 +297,7 @@ function adjustStatus() {
   return { id: null, msg: `Cambio en la última semana: ${signed(-loss)} kg. Sigue el plan y vuelve a revisar en 2 semanas.` };
 }
 function weightChart(ws) {
-  if (ws.length < 2) return '<p class="empty">Registra al menos 2 pesadas para ver la gráfica.</p>';
-  const W = 340, H = 170, L = 30, R = 10, T = 12, B = 22;
+  const W = 340, H = 150, L = 30, R = 10, T = 12, B = 22;
   const t0 = parseYmd(ws[0].d).getTime(), t1 = Math.max(parseYmd(ws[ws.length - 1].d).getTime(), t0 + 864e5);
   const target = S.profile.target;
   const vals = ws.map(w => w.kg);
@@ -321,56 +320,50 @@ function weightChart(ws) {
   </svg>`;
 }
 
+// Promedio de los últimos 7 días completos (sin hoy) en los que marcaste comidas
+function recentIntake() {
+  const t = todayStr(), days = [];
+  for (let n = 1; n <= 7; n++) {
+    const d = S.log[addDays(t, -n)], e = d && dayTotals(d, true);
+    if (e && e.kcal > 0) days.push(e);
+  }
+  const avg = k => days.reduce((a, e) => a + e[k], 0) / days.length;
+  return days.length ? { n: days.length, kcal: avg('kcal'), p: avg('p') } : null;
+}
+
 VIEWS.progreso = () => {
   const ws = sortedWeights(), t = todayStr(), pr = S.profile;
   const w0 = avgWindow(ws, t, 7), w1 = avgWindow(ws, addDays(t, -7), 7);
   const current = w0 ? w0.avg : ws.length ? ws[ws.length - 1].kg : pr.start;
   const change = w0 && w1 ? w0.avg - w1.avg : null;
   const left = Math.max(0, current - pr.target);
-  const pct = pr.start > pr.target ? Math.max(0, Math.min(100, ((pr.start - current) / (pr.start - pr.target)) * 100)) : 0;
-  const st = adjustStatus();
+  const st = adjustStatus(), hit = ADJUST_RULES.find(r => r.id === st.id);
+  const wa = [...S.waist].sort((a, b) => (a.d < b.d ? -1 : 1)), lw = wa[wa.length - 1], pw = wa[wa.length - 2];
+  const eat = recentIntake();
 
-  let h = header('Progreso');
-  h += `<section class="card">
-    <div class="stat-big"><div><b>${fmt1(current)}<small>kg</small></b><p class="lbl">${w0 ? `Promedio de ${w0.n} pesada${w0.n > 1 ? 's' : ''} (7 días)` : ws.length ? 'Última pesada' : 'Peso inicial'}</p></div>
-      ${change !== null ? `<span class="delta${change < 0 ? ' good' : ''}">${signed(change)} kg esta semana</span>` : ''}</div>
-    <div class="goal-row"><span>Meta ${fmt1(pr.target)} kg</span><span>${left > 0 ? `Faltan ${fmt1(left)} kg` : '¡Meta alcanzada!'}</span></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
-  </section>`;
-
-  h += `<section class="card"><div class="row-h"><h3>Peso</h3><span>en ayunas</span></div>
-    ${weightChart(ws)}
-    <div class="form-row">
-      <input class="field" id="w-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Peso en kg">
-      <input class="field date" id="w-date" type="date" value="${t}" max="${t}" aria-label="Fecha">
-      <button class="btn" data-act="addw">Guardar</button>
-    </div>
-    <p class="note">Pésate 3–4 mañanas por semana y guíate por el promedio.</p>
-    ${ws.length ? `<div class="hist">${ws.slice(-6).reverse().map(w => `<div class="hist-row"><span>${prettyDate(w.d)}</span><b>${fmt1(w.kg)} kg</b>
-      <button data-act="delw" data-d="${w.d}" aria-label="Borrar">${ICON.x}</button></div>`).join('')}</div>` : ''}
-  </section>`;
-
-  const wa = [...S.waist].sort((a, b) => (a.d < b.d ? -1 : 1));
-  const lw = wa[wa.length - 1], pw = wa[wa.length - 2];
-  h += `<section class="card"><div class="row-h"><h3>Cintura</h3><span>${lw ? `<b>${fmt1(lw.cm)} cm</b>${pw ? ` · ${signed(lw.cm - pw.cm)} cm` : ''}` : 'cada 2 semanas'}</span></div>
-    <div class="form-row">
-      <input class="field" id="c-cm" type="text" inputmode="decimal" placeholder="cm" aria-label="Cintura en cm">
-      <input class="field date" id="c-date" type="date" value="${t}" max="${t}" aria-label="Fecha">
-      <button class="btn" data-act="addwaist">Guardar</button>
-    </div>
-    <p class="note">A la altura del ombligo, cada 2 semanas.</p>
-    ${wa.length ? `<div class="hist">${wa.slice(-4).reverse().map(w => `<div class="hist-row"><span>${prettyDate(w.d)}</span><b>${fmt1(w.cm)} cm</b>
-      <button data-act="delwaist" data-d="${w.d}" aria-label="Borrar">${ICON.x}</button></div>`).join('')}</div>` : ''}
-  </section>`;
-
-  const hit = ADJUST_RULES.find(r => r.id === st.id);
-  h += `<section class="card"><div class="row-h"><h3>¿Ajusto mi plan?</h3></div>
+  return header('Progreso') + `<section class="card">
+    <div class="stat-big"><div><p class="lbl">${w0 ? 'Peso, promedio de 7 días' : ws.length ? 'Última pesada' : 'Peso inicial'}</p>
+        <b>${fmt1(current)}<small>kg</small></b></div>
+      <button class="note-btn" data-act="log" data-m="kg">${ICON.plus}Anotar</button></div>
+    <p class="stat-s"><span>${left > 0 ? `Faltan <b>${fmt1(left)} kg</b> para tu meta de ${fmt1(pr.target)}` : `¡Llegaste a tu meta de ${fmt1(pr.target)} kg!`}</span>
+      ${change !== null ? `<span class="delta${change < 0 ? ' good' : ''}">${signed(change)} kg esta semana</span>` : ''}</p>
+    ${bar(pr.start - current, pr.start - pr.target).replace(' over', '').replace(/width:-[^%]+%/, 'width:0%')}
+    ${ws.length < 2 ? `<p class="chart-empty">${ws.length ? 'Con una pesada más' : 'Con 2 pesadas'} verás aquí tu gráfica</p>` : weightChart(ws)}
+  </section>
+  <div class="duo">
+    <section class="card"><p class="lbl">Cintura</p>
+      <b class="mid">${lw ? `${fmt1(lw.cm)}<small>cm</small>` : '—'}</b>
+      <p class="stat-s">${pw ? `${signed(lw.cm - pw.cm)} cm desde el ${shortDate(pw.d)}` : lw ? shortDate(lw.d) : 'Mídela cada 2 semanas'}</p>
+      <button class="note-btn" data-act="log" data-m="cm">${ICON.plus}Anotar</button></section>
+    <section class="card"><p class="lbl">Comes al día</p>
+      <b class="mid">${eat ? `${fmt(eat.kcal)}<small>kcal</small>` : '—'}</b>
+      <p class="stat-s">${eat ? `${fmt(eat.p)} g de proteína` : 'Marca tus comidas en Hoy'}</p>
+      <p class="stat-f">${eat ? `Promedio de ${eat.n} día${eat.n > 1 ? 's' : ''}` : 'Últimos 7 días'}</p></section>
+  </div>
+  <section class="card"><div class="row-h"><h3>¿Ajusto mi plan?</h3><button class="link" data-act="rules">Ver reglas</button></div>
     <p class="status">${esc(st.msg)}</p>
     ${hit ? `<div class="rule hit"><b>${esc(hit.todo)}</b></div>` : ''}
-    <details><summary>Ver todas las reglas</summary>
-      ${ADJUST_RULES.map(r => `<div class="rule"><p>${esc(r.when)}</p><b>${esc(r.todo)}</b></div>`).join('')}</details>
   </section>`;
-  return h;
 };
 
 function render() {
@@ -521,6 +514,30 @@ function renderDayType() {
     <div class="sh-actions one"><button class="btn" data-act="settype">Guardar</button></div>`);
 }
 
+// --- Anotar peso o cintura (con sus registros) ---
+const METRICS = {
+  kg: { list: 'weights', title: 'Peso', hint: 'En ayunas, 3–4 mañanas por semana', min: 30, max: 250, bad: 'Escribe un peso válido', first: () => S.profile.start },
+  cm: { list: 'waist', title: 'Cintura', hint: 'A la altura del ombligo, cada 2 semanas', min: 40, max: 200, bad: 'Escribe una medida válida', first: () => null },
+};
+const entriesOf = m => [...S[METRICS[m].list]].sort((a, b) => (a.d < b.d ? 1 : -1));
+function openLog(m) {
+  const last = entriesOf(m)[0];
+  SH = { kind: 'log', m, v: last ? last[m] : METRICS[m].first(), d: todayStr() };
+  openSheet(''); renderLog();
+}
+function renderLog() {
+  const c = METRICS[SH.m], t = todayStr(), list = entriesOf(SH.m).slice(0, 30);
+  setSheet(`
+    <div class="sh-head"><div><h2>${c.title}</h2><p>${c.hint}</p></div></div>
+    <div class="qty"><button data-act="lstep" data-n="-0.1" aria-label="Menos">−</button>
+      <label><input id="lv" type="text" inputmode="decimal" autocomplete="off" value="${SH.v === null ? '' : fmt1(SH.v)}" aria-label="${c.title} en ${SH.m}"><span>${SH.m}</span></label>
+      <button data-act="lstep" data-n="0.1" aria-label="Más">+</button></div>
+    <label class="log-d">Fecha<input class="field" id="ld" type="date" value="${SH.d}" max="${t}"></label>
+    <div class="sh-actions one"><button class="btn" data-act="savelog">Guardar</button></div>
+    ${list.length ? `<h3 class="sh-sec">Registros</h3>${list.map(x => `<div class="hist-row"><span>${prettyDate(x.d)}</span><b>${fmt1(x[SH.m])} ${SH.m}</b>
+      <button data-act="dellog" data-d="${x.d}" aria-label="Borrar el registro del ${prettyDate(x.d)}">${ICON.x}</button></div>`).join('')}` : ''}`);
+}
+
 // --- Ajustes ---
 function openSettings() {
   const g = S.goals, p = S.profile;
@@ -573,14 +590,6 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('show'), 1800);
 }
-function addEntry(listKey, valKey, inputId, dateId, min, max, label) {
-  const v = num($(inputId).value), d = $(dateId).value || todayStr();
-  if (v === null || v < min || v > max) { toast(`Escribe ${label} válido`); return; }
-  S[listKey] = S[listKey].filter(x => x.d !== d);
-  S[listKey].push({ d, [valKey]: Math.round(v * 10) / 10 });
-  save(); render(); toast('Guardado');
-}
-
 const MAIN = {
   tab(b) {
     if (b.dataset.view === 'hoy' && UI.view === 'hoy') UI.date = todayStr(); // tocar Hoy otra vez = volver a hoy
@@ -614,10 +623,13 @@ const MAIN = {
   settings() { openSettings(); },
   shop(b) { S.shop[b.dataset.id] = !S.shop[b.dataset.id]; if (!S.shop[b.dataset.id]) delete S.shop[b.dataset.id]; save(); render(); },
   shopreset() { if (confirm('¿Empezar una semana nueva? Se desmarca toda la lista.')) { S.shop = {}; save(); render(); } },
-  addw() { addEntry('weights', 'kg', '#w-kg', '#w-date', 30, 250, 'un peso'); },
-  delw(b) { S.weights = S.weights.filter(x => x.d !== b.dataset.d); save(); render(); },
-  addwaist() { addEntry('waist', 'cm', '#c-cm', '#c-date', 40, 200, 'una medida'); },
-  delwaist(b) { S.waist = S.waist.filter(x => x.d !== b.dataset.d); save(); render(); },
+  log(b) { openLog(b.dataset.m); },
+  rules() {
+    SH = { kind: 'rules' };
+    openSheet(`<div class="sh-head"><div><h2>Cuándo ajustar tu plan</h2><p>Revísalo cada 2 semanas</p></div></div>
+      ${ADJUST_RULES.map(r => `<div class="rule"><p>${esc(r.when)}</p><b>${esc(r.todo)}</b></div>`).join('')}
+      <div class="sh-actions one"><button class="btn soft" data-act="close">Cerrar</button></div>`);
+  },
 };
 
 const SHEET = {
@@ -668,6 +680,25 @@ const SHEET = {
     editDay(UI.date).type = SH.type;
     if (SH.rep) S.plan[wdOf(UI.date)].type = SH.type;
     save(); closeSheet(); render();
+  },
+  lstep(b) {
+    const v = num($('#lv').value);
+    SH.v = Math.round(((v === null ? 90 : v) + +b.dataset.n) * 10) / 10;
+    $('#lv').value = fmt1(SH.v);
+  },
+  savelog() {
+    const c = METRICS[SH.m], v = num($('#lv').value), d = $('#ld').value || todayStr();
+    if (v === null || v < c.min || v > c.max) { toast(c.bad); return; }
+    if (d > todayStr()) { toast('Elige una fecha que ya pasó'); return; }
+    S[c.list] = S[c.list].filter(x => x.d !== d);
+    S[c.list].push({ d, [SH.m]: Math.round(v * 10) / 10 });
+    save(); closeSheet(); render(); toast('Guardado');
+  },
+  dellog(b) {
+    const c = METRICS[SH.m];
+    SH.v = num($('#lv').value); SH.d = $('#ld').value || SH.d;
+    S[c.list] = S[c.list].filter(x => x.d !== b.dataset.d);
+    save(); render(); renderLog(); toast('Registro borrado');
   },
   savegoals() {
     const v = id => num($(id).value);

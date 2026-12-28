@@ -1,7 +1,7 @@
 /* Mis macros · funciona sin conexión.
    Abre siempre desde la copia guardada. Cada versión se descarga completa y de una vez,
    así que para publicar un cambio hay que subir VERSION aquí y APP_VERSION en app.js (el mismo número). */
-const VERSION = 8;
+const VERSION = 9;
 const CACHE = `mis-macros-v${VERSION}`;
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js', 'app.js', 'manifest.webmanifest',

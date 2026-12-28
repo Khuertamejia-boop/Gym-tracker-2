@@ -147,13 +147,40 @@ const URL = 'http://localhost:8766/macros/';
       save();
     });
     await p.click('.tab[data-view="progreso"]');
-    await p.fill('#w-kg', '81,4'); await p.click('[data-act="addw"]');
-    await p.fill('#c-cm', '93.8'); await p.click('[data-act="addwaist"]');
+    const anotar = async (m, v) => {
+      await p.click(`[data-act="log"][data-m="${m}"]`); await p.waitForTimeout(350);
+      await p.fill('#lv', v);
+      if (m === 'kg') await p.screenshot({ path: `${OUT}/macros-${scheme}-5-anotar.png` });
+      await p.click('#sheet [data-act="savelog"]'); await p.waitForTimeout(300);
+    };
+    await anotar('kg', '5');
+    if ((await p.evaluate(() => S.weights.length)) !== 9) errs.push('guardó un peso imposible');
+    await p.click('#sheet .sheet-bg', { position: { x: 20, y: 20 } }); await p.waitForTimeout(350);
+    await anotar('kg', '81,4'); await anotar('cm', '93.8');
     const estado = await p.textContent('.status');
     console.log(scheme, 'progreso:', (await p.textContent('.stat-big')).replace(/\s+/g, ' ').trim(), '|', estado);
-    if ((await p.evaluate(() => S.weights.length)) !== 10) errs.push('no se guardó el peso con coma');
+    if ((await p.evaluate(() => S.weights.find((w) => w.d === todayStr()).kg)) !== 81.4) errs.push('no se guardó el peso con coma');
     if (!(await p.$('.rule.hit'))) errs.push('no se marca ninguna regla de ajuste');
-    await p.screenshot({ path: `${OUT}/macros-${scheme}-5-progreso.png`, fullPage: true });
+    // Borrar un registro desde la misma ventana
+    await p.click('[data-act="log"][data-m="cm"]'); await p.waitForTimeout(350);
+    await p.click('#sheet [data-act="dellog"]');
+    if ((await p.evaluate(() => S.waist.length)) !== 1) errs.push('no se borró el registro');
+    await p.click('#sheet [data-act="savelog"]'); await p.waitForTimeout(350);
+    // Promedio de lo comido: solo días pasados con comidas marcadas
+    await p.evaluate(() => { const d = dayFromPlan(0); d.meals.A.items.forEach((i) => { i.done = true; }); S.log[addDays(todayStr(), -2)] = d; save(); render(); });
+    const come = await p.textContent('.duo .card:last-child');
+    if (!/481/.test(come) || !/1 día/.test(come)) errs.push('promedio de comidas incorrecto: ' + come);
+    // Todo a la vista en un iPhone Pro Max, con datos y recién empezando
+    await p.setViewportSize({ width: 430, height: 856 }); await p.waitForTimeout(2000);
+    const sobra = () => p.evaluate(() => Math.round(document.querySelector('.tabbar nav').getBoundingClientRect().top - [...document.querySelectorAll('#view .card')].pop().getBoundingClientRect().bottom));
+    const s1 = await sobra();
+    await p.screenshot({ path: `${OUT}/macros-${scheme}-5-progreso.png` });
+    await p.evaluate(() => { window.bk = [S.weights, S.waist, S.log]; S.weights = []; S.waist = []; S.log = {}; render(); });
+    const s2 = await sobra();
+    await p.screenshot({ path: `${OUT}/macros-${scheme}-5-progreso-vacio.png` });
+    await p.evaluate(() => { [S.weights, S.waist, S.log] = window.bk; render(); });
+    console.log(scheme, 'progreso en una pantalla, sobra:', s1, s2);
+    if (s1 < 0 || s2 < 0) errs.push('Progreso no entra en una pantalla');
 
     // Ajustes
     await p.click('[data-act="settings"]'); await p.waitForTimeout(350);
