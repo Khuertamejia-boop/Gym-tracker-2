@@ -1,6 +1,6 @@
 // Prueba de navegador (Playwright). Se ejecuta con tests/run.sh.
 // Web de macros (macros/): resumen del día, marcar comidas, intercambiar y agregar alimentos,
-// plan semanal por tipo de día, compras, progreso y guía. Siempre en modo claro, aunque el iPhone esté en oscuro.
+// tipo de día, repetir en el plan semanal, compras y progreso. Siempre en modo claro, aunque el iPhone esté en oscuro.
 const { chromium, devices } = require('playwright');
 const OUT = process.env.OUT;
 const URL = 'http://localhost:8766/macros/';
@@ -16,7 +16,7 @@ const URL = 'http://localhost:8766/macros/';
     // Solo modo claro, también con el teléfono en oscuro
     const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     console.log(scheme, 'fondo:', fondo);
-    if (fondo !== 'rgb(242, 242, 238)') errs.push('la web no se ve en modo claro con el teléfono en ' + scheme);
+    if (fondo !== 'rgb(246, 246, 245)') errs.push('la web no se ve en modo claro con el teléfono en ' + scheme);
 
     // Plan por defecto: 7 días cerca de 2,015 kcal y 4 días de gym
     const plan = await p.evaluate(() => S.plan.map((d) => ({ type: d.type, kcal: Math.round(dayTotals(d).kcal), p: Math.round(dayTotals(d).p) })));
@@ -34,19 +34,29 @@ const URL = 'http://localhost:8766/macros/';
       s.plan[1].meals.E.items[0].g = 180;
       upgrade(s); upgrade(s);
       const r = (d) => ['A', 'E'].map((k) => d.meals[k].items.map((i) => i.f + i.g).join('+')).join(' | ');
-      return [r(s.plan[0]), r(s.plan[1]), r(s.log[addDays(todayStr(), -1)]), r(s.log[todayStr()]), s.goals.p, s.goals.c].join(' ; ');
+      return [r(s.plan[0]), r(s.plan[1]), r(s.log[addDays(todayStr(), -1)]), r(s.log[todayStr()]), s.goals.p, s.goals.c, s.log[todayStr()].meals.A.items.every((i) => i.done), s.log[todayStr()].meals.E.items.some((i) => i.done)].join(' ; ');
     });
     console.log(scheme, 'migración:', mig);
-    if (mig !== 'huevo100 | whey30+yogur150 ; huevo100 | whey30+yogur180 ; huevo100+clara99 | yogur250 ; huevo100+clara99 | whey30+yogur150 ; 178 ; 200') errs.push('migración incorrecta');
+    if (mig !== 'huevo100 | whey30+yogur150 ; huevo100 | whey30+yogur180 ; huevo100+clara99 | yogur250 ; huevo100+clara99 | whey30+yogur150 ; 178 ; 200 ; true ; false') errs.push('migración incorrecta');
 
     // Hoy: nada comido al empezar; al marcar el desayuno suma 481 kcal
-    const comido = async () => (await p.textContent('.sum-side div:nth-child(2) b')).trim();
+    const comido = async () => (await p.textContent('.sum-k b')).trim();
     if ((await comido()) !== '0') errs.push('el día no empieza en 0 kcal comidas');
+    if ((await p.$$('.tab')).length !== 3) errs.push('no hay 3 pestañas');
+    await p.click('[data-act="check"][data-slot="A"][data-i="0"]');
+    if ((await comido()) !== '190') errs.push('marcar solo la avena no suma 190 kcal');
     await p.click('[data-act="done"][data-slot="A"]');
     console.log(scheme, 'comido tras desayuno:', await comido());
     if ((await comido()) !== '481') errs.push('el desayuno no suma 481 kcal');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-1-hoy.png` });
     await p.screenshot({ path: `${OUT}/macros-${scheme}-1-hoy-completo.png`, fullPage: true });
+
+    // Resumen fijo al bajar
+    await p.evaluate(() => window.scrollTo(0, 700)); await p.waitForTimeout(450);
+    if (!(await p.isVisible('#mini'))) errs.push('no aparece el resumen fijo al bajar');
+    await p.screenshot({ path: `${OUT}/macros-${scheme}-1-hoy-bajando.png` });
+    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(350);
+    if (await p.isVisible('#mini')) errs.push('el resumen fijo no se esconde arriba');
 
     // Intercambiar el primer alimento de la comida C por pollo (misma proteína)
     await p.click('[data-act="item"][data-slot="C"][data-i="0"]'); await p.waitForTimeout(350);
@@ -70,25 +80,45 @@ const URL = 'http://localhost:8766/macros/';
     console.log(scheme, 'extra:', extra.slice(0, 60));
     if (!extra.includes('Pan integral')) errs.push('el extra no aparece en Hoy');
 
-    // Agua: 3 vasos = 0.8 L (redondeado)
-    await p.click('[data-act="cup"][data-i="2"]');
+    // Agua: 4 vasos menos 1
+    for (const n of ['250', '250', '250', '250', '-250']) await p.click(`[data-act="water"][data-n="${n}"]`);
     if ((await p.evaluate(() => S.log[UI.date].water)) !== 750) errs.push('el agua no registra 750 ml');
 
     // Persistencia
     await p.reload(); await p.waitForTimeout(400);
     if ((await p.evaluate(() => S.log[UI.date].meals.X.items.length)) !== 1) errs.push('no se guardó el extra al recargar');
 
-    // Plan: cambiar el miércoles a «Mañana» cambia el orden de las comidas
-    await p.click('.tab[data-view="plan"]');
-    await p.click('[data-act="wd"][data-i="2"]');
-    await p.click('[data-act="ptype"][data-k="manana"]');
-    const orden = await p.$$eval('.meal-t h3', (a) => a.map((x) => x.textContent));
-    console.log(scheme, 'miércoles (mañana):', orden.join(' > '));
+    // Tipo de día: solo hoy, y luego «todos los…» en el plan de la semana
+    const elegir = async (k, repetir) => {
+      await p.click('[data-act="daytype"]'); await p.waitForTimeout(350);
+      await p.click(`#sheet [data-act="picktype"][data-k="${k}"]`);
+      if (repetir) await p.click('#sheet [data-act="rep"]');
+      await p.screenshot({ path: `${OUT}/macros-${scheme}-3-tipo.png` });
+      await p.click('#sheet [data-act="settype"]'); await p.waitForTimeout(300);
+    };
+    const tipoPlan = () => p.evaluate(() => S.plan[wdOf(UI.date)].type);
+    const antes = await tipoPlan();
+    await elegir('manana', false);
+    const orden = await p.$$eval('.meal-h h3', (a) => a.map((x) => x.textContent));
+    console.log(scheme, 'gym de mañana:', orden.join(' > '));
     if (orden[0] !== 'Snack pre-entreno') errs.push('con gym de mañana el snack no va primero');
-    await p.click('[data-act="ptype"][data-k="descanso"]');
-    await p.click('[data-act="wd"][data-i="0"]');
-    await p.screenshot({ path: `${OUT}/macros-${scheme}-3-plan.png` });
-    await p.locator('.meal').last().screenshot({ path: `${OUT}/macros-${scheme}-3-scoop.png` });
+    if ((await tipoPlan()) !== antes) errs.push('cambiar solo hoy tocó el plan');
+    await elegir('noche', true);
+    if ((await tipoPlan()) !== 'noche') errs.push('«todos los…» no cambió el plan');
+
+    // Repetir una comida: cambia ese día de la semana y ningún otro
+    await p.click('[data-act="item"][data-slot="D"][data-i="0"]'); await p.waitForTimeout(350);
+    await p.fill('#qty', '100'); await p.click('#sheet [data-act="rep"]');
+    await p.click('#sheet [data-act="saveitem"]'); await p.waitForTimeout(300);
+    const rep = await p.evaluate(() => S.plan.filter((d) => d.meals.D.items[0].g === 100).length + JSON.stringify(S.plan[wdOf(UI.date)].meals.D.items[0]));
+    console.log(scheme, 'repetir:', rep);
+    if (rep !== '1{"f":"platano","g":100}') errs.push('repetir la comida no quedó bien en el plan');
+
+    // Otro día de la semana se ve sin nada marcado
+    await p.click('[data-act="week"][data-n="7"]');
+    if ((await comido()) !== '0') errs.push('la semana siguiente no empieza en 0');
+    await p.click('.tab[data-view="hoy"]');
+    if ((await p.textContent('h1')) !== 'Hoy') errs.push('tocar Hoy no vuelve a hoy');
 
     // Compras
     await p.click('.tab[data-view="compras"]');
@@ -114,12 +144,9 @@ const URL = 'http://localhost:8766/macros/';
     if (!(await p.$('.rule.hit'))) errs.push('no se marca ninguna regla de ajuste');
     await p.screenshot({ path: `${OUT}/macros-${scheme}-5-progreso.png`, fullPage: true });
 
-    // Guía y ajustes
-    await p.click('.tab[data-view="guia"]');
-    if (!(await p.textContent('#view')).includes('Intercambios')) errs.push('la guía no carga');
-    await p.screenshot({ path: `${OUT}/macros-${scheme}-6-guia.png` });
+    // Ajustes
     await p.click('[data-act="settings"]'); await p.waitForTimeout(350);
-    await p.screenshot({ path: `${OUT}/macros-${scheme}-7-ajustes.png` });
+    await p.screenshot({ path: `${OUT}/macros-${scheme}-6-ajustes.png` });
     await ctx.close();
   }
   await b.close();

@@ -8,11 +8,13 @@ Publicada en **https://khuertamejia-boop.github.io/Gym-tracker-2/macros/**. Vive
 
 ## Qué tiene
 
-- **Hoy:** anillo de calorías restantes, barras de proteína, carbos y grasas, y las comidas del día. Marcas cada comida al comerla, cambias cantidades, intercambias alimentos (misma proteína, mismos carbos o misma grasa) y agregas extras fuera del plan. Incluye agua (3 L + 0.75 L los días de gym) y hábitos (creatina, sol, café hasta las 2 p.m., sueño).
-- **Plan:** la semana completa. Cada día tiene un tipo que ordena las comidas alrededor del entreno: gym noche (9:30 p.m.), gym tarde + clase (4 p.m. y clase 7–11 p.m.), gym mañana (8:30 a.m.) o descanso. Se puede editar cada día y copiarlo a otros.
+Tres pestañas:
+
+- **Hoy:** calorías y macros del día arriba (se quedan fijos al bajar) y las comidas en tarjetas. Marcas cada alimento con su check, o la comida entera con «Marcar todo». Al tocar un alimento cambias la cantidad o lo cambias por otro equivalente; con «+» agregas. La tira de la semana muestra el menú de cada día. Al final, agua y hábitos.
 - **Compras:** la lista semanal con casillas.
-- **Progreso:** peso en ayunas con promedio de 7 días y gráfica, cintura cada 2 semanas y la regla de ajuste cada 2 semanas.
-- **Guía:** intercambios, alimentos que ayudan, hidratación, café, suplementos y lo que le falta al menú.
+- **Progreso:** peso con promedio de 7 días y gráfica, cintura y si toca ajustar el plan.
+
+El plan de la semana se edita desde Hoy: el botón de arriba (Gym tarde, Descanso…) cambia cuándo entrenas, y el interruptor «todos los lunes» deja el cambio fijo para ese día de la semana. Sin él, el cambio es solo de ese día.
 
 ## Semana por defecto
 
@@ -26,7 +28,7 @@ Publicada en **https://khuertamejia-boop.github.io/Gym-tracker-2/macros/**. Vive
 | Sábado | Descanso | Papa | Pescado azul |
 | Domingo | Descanso | Papa | Tilapia |
 
-Los días de gym se cambian desde la pestaña Plan.
+Los días de gym se cambian con el botón de arriba en Hoy.
 
 ## Instalar en el iPhone
 

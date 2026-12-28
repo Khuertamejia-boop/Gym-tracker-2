@@ -90,7 +90,7 @@ Las fotos de las historias no se guardan en Supabase sino en Cloudflare R2 (buck
 
 ## Mis macros (plan de comidas)
 
-`macros/` es una web aparte, al estilo Fitia: calorías y macros del día, plan semanal de comidas (2,015 kcal), intercambios de alimentos, agua, lista de compras, peso y cintura, y una guía. Se abre en `…/Gym-tracker-2/macros/` y se puede añadir a la pantalla de inicio del iPhone. Tiene sus propios datos y su propio service worker; Gym Tracker no la toca. Detalles en `macros/README.md`.
+`macros/` es una web aparte, al estilo Fitia: calorías y macros del día, plan semanal de comidas (2,015 kcal), intercambios de alimentos, agua, lista de compras, peso y cintura. Se abre en `…/Gym-tracker-2/macros/` y se puede añadir a la pantalla de inicio del iPhone. Tiene sus propios datos y su propio service worker; Gym Tracker no la toca. Detalles en `macros/README.md`.
 
 ## Publicar con GitHub Pages
 

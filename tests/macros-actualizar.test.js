@@ -42,7 +42,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => navigator.serviceWorker.register('sw.js')).catch(() => {});
   await espera(actual, 'v3 → actual sin tocar nada');
   const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  if (fondo !== 'rgb(242, 242, 238)') errs.push('sigue oscura: ' + fondo);
+  if (fondo !== 'rgb(246, 246, 245)') errs.push('sigue oscura: ' + fondo);
 
   if (!(await p.evaluate(() => S.plan.every((d) => d.meals.E.items[0].f === 'whey')))) errs.push('el plan guardado no recibió el scoop');
   const abrir = async () => { await p.click('[data-act="settings"]'); await p.waitForTimeout(350); };
@@ -66,7 +66,7 @@ const srv = http.createServer((q, r) => {
   mode = actual + 3;
   await volver();
   await espera(actual + 3, 'sola al volver a la app');
-  if (!(await p.evaluate(() => Object.values(S.log)[0].meals.A.done))) errs.push('se perdieron datos');
+  if (!(await p.evaluate(() => Object.values(S.log)[0].meals.A.items.every((i) => i.done)))) errs.push('se perdieron datos');
 
   srv.close(); srv.closeAllConnections();
   await p.reload(); console.log('sin internet abre en:', await ver());

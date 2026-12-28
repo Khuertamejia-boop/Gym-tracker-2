@@ -139,6 +139,8 @@ Sin compilación: HTML + CSS + JavaScript (módulos ES) servidos tal cual.
 - Web de macros (30-11-2026): el dueño la pidió estilo Fitia, limpia y para móvil, y eligió alojarla en `macros/` de este
   repo (desde la sesión no se pudo crear un repo nuevo). Es independiente de Gym Tracker: verde como color principal,
   decimales con punto como su plan de comidas. Solo modo claro (27-12-2026, lo pidió el dueño).
+  Rediseño (27-12-2026): se inspira en Fitia (tarjetas, check por alimento, resumen fijo, barra flotante) sin copiar su marca; 3 pestañas
+  (Hoy, Compras, Progreso), el dueño vio redundantes Plan y Guía. Aquí sí hay emojis de comida. El plan semanal se edita desde Hoy («todos los lunes»).
   Whey (27-12-2026): 1 scoop diario en la comida E; los datos guardados se migran en `upgrade()` de `macros/app.js` (campo `v`). Los dos service workers solo borran cachés con su propio prefijo
   (`gymtrack-` / `mis-macros-`), porque todas las webs de `khuertamejia-boop.github.io` comparten las cachés del navegador.
 

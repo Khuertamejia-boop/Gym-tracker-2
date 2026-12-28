@@ -3,13 +3,13 @@
    Pesos de proteínas, papa, lentejas y granos en cocido; avena en seco. */
 
 const GROUPS = {
-  prote:   { name: 'Proteínas',     match: 'p' },
-  carbo:   { name: 'Carbohidratos', match: 'c' },
-  lacteo:  { name: 'Lácteos',       match: 'p' },
-  grasa:   { name: 'Grasas',        match: 'f' },
-  fruta:   { name: 'Frutas',        match: 'c' },
-  verdura: { name: 'Verduras',      match: 'kcal' },
-  otros:   { name: 'Otros',         match: 'kcal' },
+  prote:   { name: 'Proteínas', emoji: '🍖',     match: 'p' },
+  carbo:   { name: 'Carbohidratos', emoji: '🍞', match: 'c' },
+  lacteo:  { name: 'Lácteos', emoji: '🥛',       match: 'p' },
+  grasa:   { name: 'Grasas', emoji: '🥜',        match: 'f' },
+  fruta:   { name: 'Frutas', emoji: '🍎',        match: 'c' },
+  verdura: { name: 'Verduras', emoji: '🥗',      match: 'kcal' },
+  otros:   { name: 'Otros', emoji: '🍽️',         match: 'kcal' },
 };
 
 // id: [nombre, grupo, kcal, proteína, carbos, grasa, fibra, unidad?, g por unidad?]
@@ -33,7 +33,7 @@ const FOOD_ROWS = {
 
   leche:     ['Leche descremada', 'lacteo', 34, 3.4, 5.0, 0.1, 0],
   yogur:     ['Yogur griego natural sin azúcar', 'lacteo', 59, 10.3, 3.6, 0.4, 0],
-  whey:      ['Whey Gold Pro vainilla (Level Pro)', 'lacteo', 400, 80.0, 10.0, 3.33, 0, 'scoop', 30],
+  whey:      ['Whey Gold Pro (vainilla)', 'lacteo', 400, 80.0, 10.0, 3.33, 0, 'scoop', 30],
 
   palta:     ['Palta', 'grasa', 160, 2.0, 8.5, 14.7, 6.7],
   aceite:    ['Aceite de oliva', 'grasa', 884, 0, 0, 100, 0, 'cdta', 5],
@@ -54,6 +54,14 @@ const FOOD_ROWS = {
 
   miel:      ['Miel', 'otros', 304, 0.3, 82.4, 0, 0.2, 'cda', 21],
   canchita:  ['Canchita casera (sin mantequilla)', 'otros', 387, 12.9, 77.8, 4.5, 14.5],
+};
+
+const FOOD_EMOJI = {
+  pollo: '🍗', tilapia: '🐟', jurel: '🐟', atun: '🥫', huevo: '🥚', clara: '🥚',
+  avena: '🥣', papa: '🥔', camote: '🍠', arroz: '🍚', fideos: '🍝', quinua: '🌾', lentejas: '🍲', galleta: '🍘', pan: '🥖',
+  leche: '🥛', yogur: '🍶', whey: '🥤', palta: '🥑', aceite: '🫒', almendras: '🌰', chia: '🌱',
+  fresas: '🍓', platano: '🍌', papaya: '🥭', manzana: '🍎',
+  lechuga: '🥬', tomate: '🍅', brocoli: '🥦', zanahoria: '🥕', pepino: '🥒', limon: '🍋', miel: '🍯', canchita: '🍿',
 };
 
 const BASE_FOODS = Object.fromEntries(Object.entries(FOOD_ROWS).map(([id, r]) => [id, {
